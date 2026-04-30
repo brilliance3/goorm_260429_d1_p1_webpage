@@ -394,6 +394,16 @@ function setListText(selector, values) {
   });
 }
 
+function setLabelPrefix(label, text) {
+  if (!label) return;
+  const textNode = [...label.childNodes].find((node) => node.nodeType === Node.TEXT_NODE);
+  if (textNode) {
+    textNode.textContent = `${text}\n              `;
+  } else {
+    label.insertBefore(document.createTextNode(`${text}\n              `), label.firstChild);
+  }
+}
+
 function applyLanguage(lang) {
   const t = translations[lang] || translations.ko;
   currentLang = lang;
@@ -453,14 +463,20 @@ function applyLanguage(lang) {
     if (t.steps[idx]) el.textContent = t.steps[idx];
   });
 
-  const labels = document.querySelectorAll(".contact-form label > span, .contact-form label");
-  if (labels[0]) labels[0].childNodes[0].textContent = `${t.formLabels[0]}\n              `;
-  if (labels[1]) labels[1].childNodes[0].textContent = `${t.formLabels[1]}\n              `;
-  if (labels[2]) labels[2].childNodes[0].textContent = `${t.formLabels[2]}\n              `;
-  if (labels[3]) labels[3].childNodes[0].textContent = `${t.formLabels[3]}\n              `;
-  if (labels[4]) labels[4].childNodes[0].textContent = `${t.formLabels[4]}\n              `;
-  if (labels[5]) labels[5].childNodes[0].textContent = `${t.formLabels[5]}\n              `;
-  if (labels[6]) labels[6].childNodes[0].textContent = `${t.formLabels[6]}\n              `;
+  const descLabel = document.querySelector('.form-step[data-step="1"] label');
+  const stageLabel = document.querySelector('.form-step[data-step="2"] label:nth-of-type(1)');
+  const timelineLabel = document.querySelector('.form-step[data-step="2"] label:nth-of-type(2)');
+  const budgetLabel = document.querySelector('.form-step[data-step="2"] label:nth-of-type(3)');
+  const nameLabel = document.querySelector('.form-step[data-step="3"] label:nth-of-type(1)');
+  const emailLabel = document.querySelector('.form-step[data-step="3"] label:nth-of-type(2)');
+  const companyLabel = document.querySelector('.form-step[data-step="3"] label:nth-of-type(3)');
+  setLabelPrefix(descLabel, t.formLabels[0]);
+  setLabelPrefix(stageLabel, t.formLabels[1]);
+  setLabelPrefix(timelineLabel, t.formLabels[2]);
+  setLabelPrefix(budgetLabel, t.formLabels[3]);
+  setLabelPrefix(nameLabel, t.formLabels[4]);
+  setLabelPrefix(emailLabel, t.formLabels[5]);
+  setLabelPrefix(companyLabel, t.formLabels[6]);
 
   const stageSelect = document.querySelector('select[name="stage"]');
   if (stageSelect) {
@@ -488,7 +504,15 @@ function applyLanguage(lang) {
     const a = item.querySelector(".faq-a");
     if (cat && t.faqCats[idx] !== undefined) cat.textContent = t.faqCats[idx];
     if (q && t.faqQ[idx] !== undefined) {
-      q.childNodes[q.childNodes.length - 1].textContent = ` ${t.faqQ[idx]}`;
+      let questionTextNode = [...q.childNodes].find(
+        (node) => node.nodeType === Node.TEXT_NODE && node.textContent.trim().length > 0,
+      );
+      if (!questionTextNode) {
+        questionTextNode = document.createTextNode(` ${t.faqQ[idx]}`);
+        q.appendChild(questionTextNode);
+      } else {
+        questionTextNode.textContent = ` ${t.faqQ[idx]}`;
+      }
     }
     if (a && t.faqA[idx] !== undefined) a.textContent = t.faqA[idx];
   });
